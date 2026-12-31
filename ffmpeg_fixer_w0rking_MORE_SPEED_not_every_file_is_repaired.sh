@@ -22,7 +22,7 @@ smart_repair() {
     # File is corrupt, attempt repair
     local repairedfile="${file%.*}_repaired.${file##*.}"
     
-    if ffmpeg -v error -threads 2 -err_detect ignore_err -i "$file" -c copy -y "$repairedfile" >/dev/null 2>&1; then
+    if ffmpeg -v error -threads 0 -i "$file" -c copy -y "$repairedfile" >/dev/null 2>&1; then
         # Verify the repaired file
         if ffmpeg -v error -i "$repairedfile" -f null - >/dev/null 2>&1; then
             mv -f "$repairedfile" "$file" && echo -e "\033[1;32m✓\033[0m Repaired: $file"
@@ -43,7 +43,7 @@ echo "Starting optimized video repair process..."
 # Find and process all video files with maximum parallelism
 find . -type f \( -iname "*.mp4" -o -iname "*.avi" -o -iname "*.mov" -o -iname "*.mkv" \
     -o -iname "*.flv" -o -iname "*.wmv" -o -iname "*.m4v" -o -iname "*.mpg" \
-    -o -iname "*.mpeg" -o -iname "*.3gp" -o -iname "*.webm" \) -print0 | 
-xargs -0 -P "$(nproc)" -n1 bash -c 'smart_repair "$1"' _
+    -o -iname "*.mpeg" -o -iname "*.3gp" -o -iname "*.webm" \) -print0 |
+xargs -0 -P 4 -n1 bash -c 'smart_repair "$1"' _
 
 echo "Processing complete."
