@@ -20,8 +20,8 @@ quick_repair() {
     local input="$1"
     local output="${input%.*}_repaired.${input##*.}"
     
-    # Use faster copy codec options and minimal error checking
-    if ffmpeg -hide_banner -loglevel fatal -threads 2 -err_detect ignore_err \
+    # Use faster copy codec options with error detection enabled
+    if ffmpeg -hide_banner -loglevel fatal -threads 0 \
         -i "$input" -c copy -map 0 -y "$output" >/dev/null 2>&1; then
         mv -f "$output" "$input" >/dev/null 2>&1 && echo -e "\033[1;32m✓\033[0m Repaired: $input"
     else
@@ -37,7 +37,7 @@ echo "Starting ultra-fast video repair process..."
 # Find and process all video files with maximum parallelism
 find . -type f \( -iname "*.mp4" -o -iname "*.avi" -o -iname "*.mov" -o -iname "*.mkv" \
     -o -iname "*.flv" -o -iname "*.wmv" -o -iname "*.m4v" -o -iname "*.mpg" \
-    -o -iname "*.mpeg" -o -iname "*.3gp" -o -iname "*.webm" \) -print0 | 
-xargs -0 -P "$(nproc)" -n1 bash -c 'quick_repair "$1"' _ 
+    -o -iname "*.mpeg" -o -iname "*.3gp" -o -iname "*.webm" \) -print0 |
+xargs -0 -P 4 -n1 bash -c 'quick_repair "$1"' _ 
 
 echo "Processing complete."
